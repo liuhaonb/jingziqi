@@ -213,6 +213,7 @@
         let currentPlayer; // 当前玩家：'X' 或 'O'
         let gameBoard;     // 棋盘数据：数组存储每个格子的状态
         let isGameActive;  // 游戏是否进行中
+        let gameResult;    // 游戏结果：null（进行中）、'X'（X获胜）、'O'（O获胜）、'draw'（平局）
         
         // DOM 元素
         const boardElement = document.getElementById('board');
@@ -238,6 +239,7 @@
             currentPlayer = 'X';  // X 先手
             gameBoard = ['', '', '', '', '', '', '', '', ''];  // 空棋盘
             isGameActive = true;  // 游戏开始
+            gameResult = null;    // 重置游戏结果
             
             // 渲染棋盘
             renderBoard();
@@ -314,7 +316,15 @@
             
             // 检查游戏是否已结束
             if (!isGameActive) {
-                showTemporaryMessage('游戏已结束，请点击重新开始按钮');
+                if (gameResult === 'draw') {
+                    showTemporaryMessage('游戏已平局，请点击重新开始按钮再来一局');
+                } else if (gameResult === 'X') {
+                    showTemporaryMessage('游戏已结束，X 玩家获胜！请点击重新开始按钮再来一局');
+                } else if (gameResult === 'O') {
+                    showTemporaryMessage('游戏已结束，O 玩家获胜！请点击重新开始按钮再来一局');
+                } else {
+                    showTemporaryMessage('游戏已结束，请点击重新开始按钮');
+                }
                 return;
             }
             
@@ -390,6 +400,7 @@
          */
         function handleWin(winningCells) {
             isGameActive = false;
+            gameResult = currentPlayer;  // 记录获胜玩家
             
             // 高亮获胜格子
             winningCells.forEach(index => {
@@ -406,6 +417,7 @@
          */
         function handleDraw() {
             isGameActive = false;
+            gameResult = 'draw';  // 记录平局
             
             // 更新状态显示
             statusElement.textContent = '平局！再来一局吧';
