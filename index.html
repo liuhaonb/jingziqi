@@ -272,6 +272,38 @@
             }
         }
         
+        // 提示消息定时器
+        let messageTimer = null;
+        
+        /**
+         * 显示临时提示消息
+         * @param {string} message - 提示消息内容
+         */
+        function showTemporaryMessage(message) {
+            // 清除之前的定时器
+            if (messageTimer) {
+                clearTimeout(messageTimer);
+            }
+            
+            // 保存当前状态类和内容
+            const previousClasses = statusElement.className;
+            const previousContent = statusElement.innerHTML;
+            
+            // 显示新的提示消息
+            statusElement.textContent = message;
+            statusElement.className = 'game-status';
+            statusElement.style.color = '#e53e3e';
+            statusElement.style.fontWeight = '600';
+            
+            // 2秒后恢复之前的状态
+            messageTimer = setTimeout(() => {
+                statusElement.className = previousClasses;
+                statusElement.innerHTML = previousContent;
+                statusElement.style.color = '';
+                statusElement.style.fontWeight = '';
+            }, 2000);
+        }
+        
         /**
          * 处理格子点击
          * @param {Event} event - 点击事件
@@ -280,8 +312,15 @@
             const cell = event.target;
             const index = parseInt(cell.getAttribute('data-index'));
             
-            // 检查是否已被占用或游戏已结束
-            if (gameBoard[index] !== '' || !isGameActive) {
+            // 检查游戏是否已结束
+            if (!isGameActive) {
+                showTemporaryMessage('游戏已结束，请点击重新开始按钮');
+                return;
+            }
+            
+            // 检查是否已被占用
+            if (gameBoard[index] !== '') {
+                showTemporaryMessage('这个位置已经有棋子了，请换别的位置下棋');
                 return;
             }
             
